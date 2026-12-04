@@ -98,6 +98,7 @@ describe("loadAgent", () => {
       ["must be an array", { model: "m", tools: "bash" }],
       ["must be an array", { model: "m", skills: [1] }],
       ["must be a string", { model: "m", thinking: 3 }],
+      ["must be a boolean", { model: "m", "disable-default-skills": "yes" }],
     ];
 
     for (const [expected, config] of cases) {

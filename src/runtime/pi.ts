@@ -26,6 +26,8 @@ export class PiRunner implements Runner {
       if (agent.tools.length === 0) argv.push("--no-tools");
       else argv.push("--tools", agent.tools.join(","));
     }
+    // Discovery stays additive unless the agent opts out; explicit paths still load.
+    if (agent.disableDefaultSkills) argv.push("--no-skills");
     for (const skill of agent.skills) argv.push("--skill", skill);
     if (prompt !== undefined) argv.push("--", prompt);
 

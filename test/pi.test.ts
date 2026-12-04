@@ -16,6 +16,7 @@ function agent(overrides: Partial<ResolvedAgent> = {}): ResolvedAgent {
     systemPrompt: "",
     systemPromptSource: "none",
     skills: [],
+    disableDefaultSkills: false,
     model: "openrouter/google/gemini-2.5-flash",
     ...overrides,
   };
@@ -45,6 +46,24 @@ describe("PiRunner.buildArgv", () => {
       "/agents/hello/skills/demo",
       "--",
       "say hi",
+    ]);
+  });
+
+  test("disableDefaultSkills emits --no-skills before each configured skill", () => {
+    const argv = runner.buildArgv({
+      agent: agent({ disableDefaultSkills: true, skills: ["/agents/hello/skills/demo"] }),
+      prompt: "hi",
+    });
+
+    expect(argv).toEqual([
+      "--print",
+      "--model",
+      "openrouter/google/gemini-2.5-flash",
+      "--no-skills",
+      "--skill",
+      "/agents/hello/skills/demo",
+      "--",
+      "hi",
     ]);
   });
 

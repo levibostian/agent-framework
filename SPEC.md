@@ -69,6 +69,7 @@ A name is valid when it is non-empty and matches `[A-Za-z0-9._-]+`. Names must n
 | `system-cmd` | string | no | A command whose stdout becomes the system prompt. Runs at invocation time, so the prompt can be dynamic. |
 | `tools` | string[] | no | Names of runtime built-in tools to enable (for example `bash`, `read`, `write`, `grep`). Omitted means "runtime default tool set". |
 | `skills` | string[] | no | Paths to skill files or directories to load for this agent. Omitted means "no configured skills". See [Skill resolution](#skill-resolution). |
+| `disable-default-skills` | boolean | no | Suppress the runtime's own skill discovery for this agent, leaving only `skills`. Omitted or `false` means discovery is on. |
 | `model` | string | yes | Model identifier, either literal or a template reference. See [Model resolution](#model-resolution). |
 | `thinking` | string | no | Runtime thinking level for this agent. Omitted means the runtime's default. The spec does not define the universe of level names; the adapter maps the value to its runtime and reports an unknown level as an error. |
 
@@ -95,6 +96,10 @@ uses the runtime's own default system prompt.
 - `skills` adds skill locations on top of whatever the runtime discovers by itself. It never
   removes or replaces discovery. An empty array is equivalent to omitting the field: this
   agent configures no additional skills.
+- `disable-default-skills` is the one way to turn discovery off for a single agent. Use it
+  when the runtime's discovered skills would be advertised to an agent that must not see
+  them, for example a reviewer whose prompt should list only its own skills. Configured
+  `skills` still load.
 - `thinking` is passed to the runtime verbatim. The spec names no levels; the adapter owns
   the valid set and rejects a value the runtime would otherwise ignore.
 
@@ -152,6 +157,8 @@ inside a codebase lets that codebase supply its own skills without editing the a
 
 Precedence: configured `skills` and working-directory skills are both additive. The spec
 does not define collision behavior; the runtime keeps its own rule and reports collisions.
+Setting `disable-default-skills` removes the working-directory half of that union, so the
+run sees only the configured paths.
 
 ## Normalized run request
 
@@ -167,6 +174,7 @@ ResolvedAgent {
   systemPromptSource: "config" | "command" | "none"
   tools?:       string[]        // undefined means runtime default; [] means none
   skills:       string[]        // absolute paths, ~ expanded, [] when unconfigured
+  disableDefaultSkills: boolean // true means the runtime must not discover its own skills
   model:        string          // literal, templates already resolved
   thinking?:    string          // undefined means the runtime's default level
 }

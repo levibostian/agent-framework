@@ -22,6 +22,7 @@ export function resolveAgent(loaded: LoadedAgent, paths: Paths, options: Resolve
     systemPrompt: system.prompt,
     systemPromptSource: system.source,
     skills: resolveSkills(config.skills, loaded, paths),
+    disableDefaultSkills: config["disable-default-skills"] === true,
     model: resolveModel(config.model, paths.models),
   };
   if (config.description !== undefined) agent.description = config.description;

@@ -11,6 +11,8 @@ export interface ResolvedAgent {
   tools?: string[];
   /** Absolute paths, `~` expanded. Empty when unconfigured. */
   skills: string[];
+  /** Runtime default skills are suppressed; only `skills` load. */
+  disableDefaultSkills: boolean;
   /** Literal model id; templates already resolved. */
   model: string;
   /** Runtime thinking level. `undefined` means the runtime's default. Names are the

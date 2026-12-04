@@ -148,6 +148,7 @@ thinking: high                                # runtime thinking level
 | `system-cmd` | no | Command whose trimmed stdout becomes the system prompt. Runs through `/bin/sh -c` in your current directory. |
 | `tools` | no | Tools to enable. Omit for the runtime's default set; `[]` means no tools. |
 | `skills` | no | Extra skill files or directories. |
+| `disable-default-skills` | no | `true` loads only the configured skills, with no discovery. |
 | `thinking` | no | Runtime thinking level. Omit for the runtime's default. With Pi, one of `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
 
 Unknown fields are an error, and so is setting both `system` and `system-cmd`. An unknown
@@ -157,6 +158,10 @@ Unknown fields are an error, and so is setting both `system` and `system-cmd`. A
 (a leading `~` means your home), and the runtime still discovers skills in your working
 directory. Running an agent inside a repo picks up that repo's skills as well as the
 agent's own. A configured path that does not exist is an error.
+
+Add `disable-default-skills: true` when an agent must advertise only its own skills and
+nothing the runtime would discover. Discovery stays the default for every other agent
+because repo-supplied skills are usually the point of running an agent in a repo.
 
 Skills discovered from the working directory are project-local, so Pi only loads them
 once you trust the project (`pi -a`, or a trust setting). `agent` never passes `-a` for

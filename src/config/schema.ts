@@ -7,11 +7,21 @@ export interface AgentConfig {
   "system-cmd"?: string;
   tools?: string[];
   skills?: string[];
+  "disable-default-skills"?: boolean;
   model: string;
   thinking?: string;
 }
 
-const KNOWN_KEYS = ["description", "system", "system-cmd", "tools", "skills", "model", "thinking"] as const;
+const KNOWN_KEYS = [
+  "description",
+  "system",
+  "system-cmd",
+  "tools",
+  "skills",
+  "disable-default-skills",
+  "model",
+  "thinking",
+] as const;
 
 function fail(source: string, message: string): never {
   throw new AgentError(`${source}: ${message}`);
@@ -20,6 +30,12 @@ function fail(source: string, message: string): never {
 function optionalString(value: unknown, key: string, source: string): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== "string") fail(source, `"${key}" must be a string`);
+  return value;
+}
+
+function optionalBoolean(value: unknown, key: string, source: string): boolean | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "boolean") fail(source, `"${key}" must be a boolean`);
   return value;
 }
 
@@ -69,6 +85,8 @@ export function validateConfig(raw: unknown, source: string): AgentConfig {
   if (tools !== undefined) config.tools = tools;
   const skills = optionalStringArray(record.skills, "skills", source);
   if (skills !== undefined) config.skills = skills;
+  const disableDefaultSkills = optionalBoolean(record["disable-default-skills"], "disable-default-skills", source);
+  if (disableDefaultSkills !== undefined) config["disable-default-skills"] = disableDefaultSkills;
   const thinking = optionalString(record.thinking, "thinking", source);
   if (thinking !== undefined) config.thinking = thinking;
   return config;

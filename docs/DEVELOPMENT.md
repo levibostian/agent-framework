@@ -59,12 +59,19 @@ populated array means exactly those. Collapsing `[]` into "absent" would silentl
 an agent tools it was explicitly denied, so the adapter maps `[]` to `--no-tools` and
 omits `--tools` entirely when the field is absent.
 
-### Skills are additive and never disable discovery
+### Skills are additive by default, with a per-agent opt-out
 
-The adapter emits one `--skill` per configured path and never `--no-skills`. Running an
-agent inside a repo is how that repo supplies its own skills, so the configured set has
-to layer on top of discovery rather than replace it. Reintroducing `--no-skills` here
-would break that silently.
+The adapter emits one `--skill` per configured path and adds `--no-skills` only when the
+config says `disable-default-skills: true`. Running an agent inside a repo is how that
+repo supplies its own skills, so the default has to layer the configured set on top of
+discovery rather than replace it: an unconditional `--no-skills` would break that
+silently.
+
+The opt-out exists for agents whose prompt must stay closed, such as a style reviewer
+that should list only its own skills. Making it per-agent, and defaulting it off, keeps
+the additive behavior for every config that does not ask otherwise. The adapter still
+emits `--skill` for every configured path when the flag is set, because Pi keeps explicit
+paths loaded under `--no-skills`.
 
 ### The adapter validates the thinking level, and the schema does not
 

@@ -153,6 +153,14 @@ describe("skill resolution", () => {
     expect(resolveAgent(loaded, paths).skills).toEqual([join(root, "shared")]);
   });
 
+  test("default-skill discovery is on unless the config opts out", () => {
+    const defaulted = fixture("model: m\n");
+    expect(resolveAgent(defaulted.loaded, defaulted.paths).disableDefaultSkills).toBe(false);
+
+    const optedOut = fixture("model: m\ndisable-default-skills: true\n");
+    expect(resolveAgent(optedOut.loaded, optedOut.paths).disableDefaultSkills).toBe(true);
+  });
+
   test("an absolute path is kept and a plain file is allowed", () => {
     const root = tempDir();
     const dir = writeAgent(root, "hello", "agent.yaml", "model: m\n");
