@@ -1,6 +1,6 @@
 [tools]
 bun = "1.5.0"
-packslip = "1.12.1"
+packslip = "1.13.0"
 
 [tasks.test]
 description = "Run the Bun test suite"
